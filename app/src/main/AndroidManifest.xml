@@ -4,6 +4,8 @@
 
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 17: permiso para conectarse a la red local (el PC donde corre el Gateway) -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.CAMERA" />
 
 

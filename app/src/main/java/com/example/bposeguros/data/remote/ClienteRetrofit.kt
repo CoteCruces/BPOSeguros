@@ -6,27 +6,23 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object ClienteRetrofit {
-    //http://10.0.2.2:8081/
-    private const val URL_USUARIOS = "http://10.0.2.2:8081/"
+    // Emulador: http://10.0.2.2:8080/
+    private const val URL_GATEWAY = "http://10.0.2.2:8080/"
 
-    //http://10.0.2.2:8083/
-    private const val URL_SINIESTROS = "http://10.0.2.2:8083/"
-
-    //http://10.0.2.2:8084/
-    private const val URL_NOTIFICACIONES = "http://10.0.2.2:8084/"
     private val okHttp = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .build()
-    private fun crear(urlBase: String): Retrofit =
+
+    private val retrofit: Retrofit by lazy {
         Retrofit.Builder()
-            .baseUrl(urlBase)
+            .baseUrl(URL_GATEWAY)
             .client(okHttp)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
+    }
 
-    val usuarios: UsuarioApi by lazy { crear(URL_USUARIOS).create(UsuarioApi::class.java) }
-
-    val siniestros: SiniestrosApi by lazy { crear(URL_SINIESTROS).create(SiniestrosApi::class.java) }
-    val notificaciones: NotificacionesApi by lazy { crear(URL_NOTIFICACIONES).create(NotificacionesApi::class.java) }
+    val usuarios: UsuarioApi by lazy { retrofit.create(UsuarioApi::class.java) }
+    val siniestros: SiniestrosApi by lazy { retrofit.create(SiniestrosApi::class.java) }
+    val notificaciones: NotificacionesApi by lazy { retrofit.create(NotificacionesApi::class.java) }
 }

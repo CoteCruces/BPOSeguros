@@ -1,6 +1,8 @@
 package com.example.bposeguros.ui.screens
 
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,9 +15,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -24,6 +28,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.bposeguros.R
 import com.example.bposeguros.model.LoginUiState
 import com.example.bposeguros.model.Usuario
+import com.example.bposeguros.permisos.Permisos
 import com.example.bposeguros.ui.components.BarraSuperior
 import com.example.bposeguros.ui.components.BotonPrincipal
 import com.example.bposeguros.ui.components.CampoContrasena
@@ -42,6 +47,14 @@ fun LoginScreen(
     viewModel: LoginViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    val pedirPermisoRedLocal = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(Unit) {
+        if (Permisos.necesitaRedLocal() && !Permisos.tiene(context, Permisos.RED_LOCAL)) {
+            pedirPermisoRedLocal.launch(Permisos.RED_LOCAL)
+        }
+    }
 
     LoginContent(
         uiState = uiState,
@@ -83,22 +96,22 @@ fun LoginContent(
                 verticalArrangement = Arrangement.spacedBy(Dimens.espacioMedio)
             ) {
                 TarjetaSeccion(titulo = stringResource(R.string.titulo_ingreso)) {
-                        Column(verticalArrangement = Arrangement.spacedBy(Dimens.espacioChico)) {
-                            Text(
-                                text = stringResource(R.string.texto_ingreso),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            CampoTexto(
-                                valor = uiState.rut,
-                                onValorCambia = onRutCambia,
-                                etiqueta = stringResource( R.string.campo_rut),
-                                icono = R.drawable.ic_rut,
-                                error = uiState.errorRut,
-                                ayuda = stringResource(R.string.ayuda_rut),
-                                tipoTeclado = KeyboardType.Text
-                            )
-                        }
+                    Column(verticalArrangement = Arrangement.spacedBy(Dimens.espacioChico)) {
+                        Text(
+                            text = stringResource(R.string.texto_ingreso),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        CampoTexto(
+                            valor = uiState.rut,
+                            onValorCambia = onRutCambia,
+                            etiqueta = stringResource( R.string.campo_rut),
+                            icono = R.drawable.ic_rut,
+                            error = uiState.errorRut,
+                            ayuda = stringResource(R.string.ayuda_rut),
+                            tipoTeclado = KeyboardType.Text
+                        )
+                    }
 
                     CampoContrasena(
                         valor = uiState.clave,
