@@ -21,7 +21,9 @@ class CambiarClaveViewModel(application: Application) : AndroidViewModel(applica
     fun onActualCambia(valor: String) = _uiState.update { it.copy(actual = valor, errorActual = null) }
     fun onNuevaCambia(valor: String) = _uiState.update { it.copy(nueva = valor, errorNueva = null) }
     fun onRepetirCambia(valor: String) = _uiState.update { it.copy(repetir = valor, errorRepetir = null) }
-    fun onAlternarVisibilidad() = _uiState.update { it.copy(visible = !it.visible) }
+    fun onAlternarVisibleActual() = _uiState.update { it.copy(visibleActual = !it.visibleActual) }
+    fun onAlternarVisibleNueva() = _uiState.update { it.copy(visibleNueva = !it.visibleNueva) }
+    fun onAlternarVisibleRepetir() = _uiState.update { it.copy(visibleRepetir = !it.visibleRepetir) }
 
     fun onGuardar(idUsuario: Long) {
         val estado = _uiState.value
