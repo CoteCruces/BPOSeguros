@@ -10,6 +10,9 @@ import com.example.bposeguros.data.remote.RegistroAseguradoRequest
 import com.example.bposeguros.data.remote.UsuarioApi
 import com.example.bposeguros.data.remote.aUsuario
 import com.example.bposeguros.model.Usuario
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 
 
 class UsuarioRepository(
@@ -44,4 +47,15 @@ class UsuarioRepository(
         llamarApi {
             api.actualizarPerfil(id, ActualizarPerfilRequest(nombre, correo, telefono, comuna, fechaNacimiento)).aUsuario()
         }
+
+    suspend fun subirAvatar(id: Long, bytesJpeg: ByteArray): Result<Usuario> =
+        llamarApi {
+            val archivo = MultipartBody.Part.createFormData(
+                "archivo", "avatar_$id.jpg", bytesJpeg.toRequestBody("image/jpeg".toMediaType())
+            )
+            api.subirAvatar(id, archivo).aUsuario()
+        }
+
+    suspend fun quitarAvatar(id: Long): Result<Usuario> =
+        llamarApi { api.quitarAvatar(id).aUsuario() }
 }

@@ -89,24 +89,24 @@ fun CambiarClaveScreen(
                     etiqueta = stringResource(
                         if (obligatorio) R.string.campo_clave_temporal else R.string.campo_clave_actual
                     ),
-                    visible = uiState.visible,
-                    onAlternarVisible = viewModel::onAlternarVisibilidad,
+                    visible = uiState.visibleActual,
+                    onAlternarVisible = viewModel::onAlternarVisibleActual,
                     error = uiState.errorActual
                 )
                 CampoContrasena(
                     valor = uiState.nueva,
                     onValorCambia = viewModel::onNuevaCambia,
                     etiqueta = stringResource(R.string.campo_clave_nueva),
-                    visible = uiState.visible,
-                    onAlternarVisible = viewModel::onAlternarVisibilidad,
+                    visible = uiState.visibleNueva,
+                    onAlternarVisible = viewModel::onAlternarVisibleNueva,
                     error = uiState.errorNueva
                 )
                 CampoContrasena(
                     valor = uiState.repetir,
                     onValorCambia = viewModel::onRepetirCambia,
                     etiqueta = stringResource(R.string.campo_clave_repetir),
-                    visible = uiState.visible,
-                    onAlternarVisible = viewModel::onAlternarVisibilidad,
+                    visible = uiState.visibleRepetir,
+                    onAlternarVisible = viewModel::onAlternarVisibleRepetir,
                     error = uiState.errorRepetir
                 )
                 Text(
