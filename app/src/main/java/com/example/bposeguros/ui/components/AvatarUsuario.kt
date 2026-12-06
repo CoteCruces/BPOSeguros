@@ -12,7 +12,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
@@ -21,8 +20,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import coil3.compose.AsyncImage
 import com.example.bposeguros.R
-import com.example.bposeguros.data.ConvertidorImagen
 import com.example.bposeguros.ui.theme.BPOSegurosTheme
 import com.example.bposeguros.ui.theme.Dimens
 
@@ -35,9 +34,6 @@ fun AvatarUsuario(
     fotoNueva: Bitmap? = null,
     conBorde: Boolean = true
 ) {
-    val guardada = remember(ruta) { ConvertidorImagen.leer(ruta) }
-    val foto = fotoNueva ?: guardada
-
     val forma = modifier
         .size(tamano)
         .clip(CircleShape)
@@ -46,15 +42,22 @@ fun AvatarUsuario(
             else Modifier
         )
 
-    if (foto != null) {
-        Image(
-            bitmap = foto.asImageBitmap(),
+    when {
+        fotoNueva != null -> Image(
+            bitmap = fotoNueva.asImageBitmap(),
             contentDescription = stringResource(R.string.cd_avatar),
             contentScale = ContentScale.Crop,
             modifier = forma
         )
-    } else {
-        Image(
+        ruta.isNotBlank() -> AsyncImage(
+            model = ruta,
+            contentDescription = stringResource(R.string.cd_avatar),
+            contentScale = ContentScale.Crop,
+            placeholder = painterResource(R.drawable.usuario),
+            error = painterResource(R.drawable.usuario),
+            modifier = forma
+        )
+        else -> Image(
             painter = painterResource(R.drawable.usuario),
             contentDescription = stringResource(R.string.cd_avatar),
             contentScale = ContentScale.Crop,

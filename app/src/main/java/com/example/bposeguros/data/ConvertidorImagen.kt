@@ -6,7 +6,6 @@ import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
-import java.io.File
 
 object ConvertidorImagen {
 
@@ -27,25 +26,12 @@ object ConvertidorImagen {
         null
     }
 
-    fun guardar(context: Context, bitmap: Bitmap, nombre: String): File? = try {
-        val archivo = File(context.filesDir, nombre)
-        archivo.outputStream().use { salida ->
-            achicar(bitmap).compress(Bitmap.CompressFormat.JPEG, CALIDAD_JPEG, salida)
-        }
-        archivo
-    } catch (e: Exception) {
-        null
-    }
-
 
     fun aBytes(bitmap: Bitmap): ByteArray {
         val salida = java.io.ByteArrayOutputStream()
         achicar(bitmap).compress(Bitmap.CompressFormat.JPEG, CALIDAD_JPEG, salida)
         return salida.toByteArray()
     }
-
-    fun leer(ruta: String): Bitmap? =
-        if (ruta.isBlank() || !File(ruta).exists()) null else BitmapFactory.decodeFile(ruta)
 
     private fun achicar(bitmap: Bitmap): Bitmap {
         val ladoMayor = maxOf(bitmap.width, bitmap.height)

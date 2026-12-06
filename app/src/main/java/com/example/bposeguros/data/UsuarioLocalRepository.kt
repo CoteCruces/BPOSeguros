@@ -15,14 +15,11 @@ class UsuarioLocalRepository(contexto: Context) {
     suspend fun usuario(id: Long): Usuario? = dao.buscarPorId(id)?.aModelo()
 
 
-    suspend fun guardar(usuario: Usuario, reemplazarFoto: Boolean = false): Usuario {
-        val foto = if (reemplazarFoto) usuario.foto else usuario.foto.ifBlank { dao.entidad(usuario.id)?.foto.orEmpty() }
-        val aGuardar = usuario.copy(foto = foto)
+    suspend fun guardar(usuario: Usuario): Usuario {
         try {
-            dao.guardar(aGuardar.aEntidad())
+            dao.guardar(usuario.aEntidad())
         } catch (e: SQLiteException) {
-            // Si la copia local falla (ej. RUT repetido con otro id), la app sigue con los datos del servidor.
         }
-        return aGuardar
+        return usuario
     }
 }

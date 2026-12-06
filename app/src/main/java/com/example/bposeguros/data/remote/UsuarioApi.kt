@@ -1,9 +1,13 @@
 package com.example.bposeguros.data.remote
 
+import okhttp3.MultipartBody
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -35,4 +39,11 @@ interface UsuarioApi {
 
     @PUT("api/usuarios/{id}/estado")
     suspend fun cambiarEstado(@Path("id") id: Long, @Body datos: CambiarEstadoRequest): UsuarioResponse
+
+    @Multipart
+    @POST("api/usuarios/{id}/avatar")
+    suspend fun subirAvatar(@Path("id") id: Long, @Part archivo: MultipartBody.Part): UsuarioResponse
+
+    @DELETE("api/usuarios/{id}/avatar")
+    suspend fun quitarAvatar(@Path("id") id: Long): UsuarioResponse
 }

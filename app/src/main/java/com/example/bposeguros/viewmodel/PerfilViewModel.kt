@@ -128,37 +128,37 @@ class PerfilViewModel(application: Application) : AndroidViewModel(application) 
         guardando = true
         viewModelScope.launch {
             try {
-                var rutaFoto = estado.fotoActual
-                val fotoNueva = estado.fotoNueva
-                if (fotoNueva != null) {
-                    val archivo = withContext(Dispatchers.IO) {
-                        ConvertidorImagen.guardar(
-                            getApplication(), fotoNueva, "perfil_${usuario.id}_${System.currentTimeMillis()}.jpg"
-                        )
-                    }
-                    if (archivo == null) {
-                        _uiState.update { it.copy(errorFoto = "No pudimos guardar la foto. Intenta otra vez") }
-                        return@launch
-                    }
-                    rutaFoto = archivo.absolutePath
-                }
-
-
-                remoto.actualizarPerfil(
+                var actualizado = remoto.actualizarPerfil(
                     id = usuario.id,
                     nombre = estado.nombre.trim(),
                     correo = estado.correo,
                     telefono = estado.telefono.trim(),
                     comuna = estado.comuna,
                     fechaNacimiento = fechaBd ?: ""
-                )
-                    .onSuccess { actualizado ->
-                        local.guardar(actualizado.copy(foto = rutaFoto), reemplazarFoto = true)
-                        _uiState.update { it.copy(fotoActual = rutaFoto, fotoNueva = null, guardado = true) }
+                ).getOrElse { error ->
+                    _uiState.update { conError(it, error.message.orEmpty()) }
+                    return@launch
+                }
+
+                val fotoNueva = estado.fotoNueva
+                val quitoLaFoto = fotoNueva == null && estado.fotoActual.isBlank() && usuario.foto.isNotBlank()
+                val resultadoFoto = when {
+                    fotoNueva != null -> {
+                        val bytes = withContext(Dispatchers.Default) { ConvertidorImagen.aBytes(fotoNueva) }
+                        remoto.subirAvatar(usuario.id, bytes)
                     }
-                    .onFailure { error ->
-                        _uiState.update { conError(it, error.message.orEmpty()) }
+                    quitoLaFoto -> remoto.quitarAvatar(usuario.id)
+                    else -> null
+                }
+                if (resultadoFoto != null) {
+                    actualizado = resultadoFoto.getOrElse { error ->
+                        _uiState.update { it.copy(errorFoto = "Tus datos se guardaron, pero la foto no: ${error.message}") }
+                        return@launch
                     }
+                }
+
+                local.guardar(actualizado)
+                _uiState.update { it.copy(fotoActual = actualizado.foto, fotoNueva = null, guardado = true) }
             } finally {
                 guardando = false
             }
