@@ -9,6 +9,11 @@ object ClienteRetrofit {
     // Emulador: http://10.0.2.2:8080/
     private const val URL_GATEWAY = "http://10.0.2.2:8080/"
 
+    fun urlDelGateway(urlServidor: String): String {
+        val i = urlServidor.indexOf("/api/")
+        return if (i >= 0) URL_GATEWAY.trimEnd('/') + urlServidor.substring(i) else urlServidor
+    }
+
     private val okHttp = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)

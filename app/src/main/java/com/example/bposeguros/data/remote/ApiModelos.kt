@@ -33,7 +33,7 @@ data class UsuarioResponse(
 fun UsuarioResponse.aUsuario() = Usuario(
     id = id, nombre = nombre, rut = rut, correo = correo, comuna = comuna,
     telefono = telefono, fechaNacimiento = fechaNacimiento,
-    foto = avatarUrl.orEmpty(),
+    foto = avatarUrl?.let { ClienteRetrofit.urlDelGateway(it) }.orEmpty(),
     claveTemporal = claveTemporal, codigo = codigo, equipo = equipo,
     activo = activo, rolId = rolId, rolNombre = rolNombre
 )
